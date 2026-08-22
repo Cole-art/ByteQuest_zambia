@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'features/home/home_page.dart';
+import 'features/auth/auth_page.dart';
 
 void main() {
   //entry point of the app
@@ -22,7 +22,7 @@ class ByteQuestApp extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
-      home: const HomePage(),
+      home: const AuthPage(),
     );
   }
 }

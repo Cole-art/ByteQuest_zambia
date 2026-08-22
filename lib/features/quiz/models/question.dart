@@ -3,9 +3,9 @@ class Question {
   final List<String> options;
   final int correctIndex;
 
-  Question({
+  const Question({
     required this.questionText,
     required this.options,
     required this.correctIndex,
   });
-}
+} 

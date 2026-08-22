@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'data/question_bank.dart';
 import 'controllers/quiz_controller.dart';
+import 'data/question_bank.dart';
+import 'models/question.dart';
+import 'result_page.dart';
 
 class QuizPage extends StatefulWidget {
   const QuizPage({super.key});
@@ -28,6 +30,25 @@ class _QuizPageState extends State<QuizPage> {
     setState(() {
       controller.nextQuestion();
     });
+  }
+
+  Color _optionColor(int index, Question question) {
+    if (controller.selectedIndex == null) return const Color(0xFF1E293B);
+    if (index == question.correctIndex) return Colors.green;
+    if (index == controller.selectedIndex) return Colors.red;
+    return const Color(0xFF1E293B);
+  }
+
+  void finishQuiz() {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ResultPage(
+          score: controller.score,
+          totalQuestions: controller.questions.length,
+        ),
+      ),
+    );
   }
 
   @override
@@ -68,10 +89,12 @@ class _QuizPageState extends State<QuizPage> {
                 margin: const EdgeInsets.only(bottom: 10),
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1E293B),
+                    backgroundColor: _optionColor(index, question),
                     padding: const EdgeInsets.all(16),
                   ),
-                  onPressed: () => selectAnswer(index),
+                  onPressed: controller.selectedIndex == null
+                      ? () => selectAnswer(index)
+                      : null,
                   child: Text(question.options[index]),
                 ),
               );
@@ -82,15 +105,15 @@ class _QuizPageState extends State<QuizPage> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () {
-                  setState(() {
-                    if (controller.isFinished) {
-                      Navigator.pop(context);
-                    } else {
-                      goNext();
-                    }
-                  });
-                },
+                onPressed: controller.selectedIndex == null
+                    ? null
+                    : () {
+                        if (controller.isFinished) {
+                          finishQuiz();
+                        } else {
+                          goNext();
+                        }
+                      },
                 child: Text(
                   controller.isFinished ? "Finish Quiz" : "Next Question",
                 ),

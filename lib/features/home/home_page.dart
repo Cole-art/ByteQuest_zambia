@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../quiz/quiz_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -8,7 +9,7 @@ class HomePage extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFF0F172A), // dark game-style background
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,11 +79,17 @@ class HomePage extends StatelessWidget {
                     ),
                   ),
                   onPressed: () {
-                    // TODO: navigate to quiz screen
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const QuizPage()),
+                    );
                   },
                   child: const Text(
                     "Start Quiz",
-                    style: TextStyle(fontSize: 18),
+                    style: TextStyle(
+                      fontSize: 18,
+                      color: Color(0xFFF5F3FF),
+                    ),
                   ),
                 ),
               ),
@@ -101,18 +108,19 @@ class HomePage extends StatelessWidget {
               const SizedBox(height: 12),
 
               // 📚 Category Grid
-              Expanded(
-                child: GridView.count(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                  children: const [
-                    CategoryCard(title: "Programming", icon: Icons.code),
-                    CategoryCard(title: "Math", icon: Icons.calculate),
-                    CategoryCard(title: "Science", icon: Icons.science),
-                    CategoryCard(title: "General", icon: Icons.public),
-                  ],
-                ),
+              GridView.count(
+                crossAxisCount: 2,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                childAspectRatio: 1.2,
+                children: const [
+                  CategoryCard(title: "Programming", icon: Icons.code),
+                  CategoryCard(title: "Math", icon: Icons.calculate),
+                  CategoryCard(title: "Science", icon: Icons.science),
+                  CategoryCard(title: "General", icon: Icons.public),
+                ],
               ),
             ],
           ),
