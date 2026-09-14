@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import '../../data/progress_box.dart';
 import 'controllers/quiz_controller.dart';
 import 'data/question_bank.dart';
 import 'models/question.dart';
 import 'result_page.dart';
+import '../../theme/verse_palette.dart';
 
 class QuizPage extends StatefulWidget {
-  const QuizPage({super.key});
+  const QuizPage({super.key, required this.category});
+
+  final String category;
 
   @override
   State<QuizPage> createState() => _QuizPageState();
@@ -17,7 +21,7 @@ class _QuizPageState extends State<QuizPage> {
   @override
   void initState() {
     super.initState();
-    controller = QuizController(QuestionBank.programmingQuestions);
+    controller = QuizController(QuestionBank.questionsForCategory(widget.category));
   }
 
   void selectAnswer(int index) {
@@ -33,19 +37,26 @@ class _QuizPageState extends State<QuizPage> {
   }
 
   Color _optionColor(int index, Question question) {
-    if (controller.selectedIndex == null) return const Color(0xFF1E293B);
-    if (index == question.correctIndex) return Colors.green;
-    if (index == controller.selectedIndex) return Colors.red;
-    return const Color(0xFF1E293B);
+    if (controller.selectedIndex == null) return VersePalette.panel;
+    if (index == question.correctIndex) return VersePalette.success;
+    if (index == controller.selectedIndex) return VersePalette.error;
+    return VersePalette.panel;
   }
 
-  void finishQuiz() {
+  Future<void> finishQuiz() async {
+    await ProgressBox.recordQuiz(
+      score: controller.score,
+      totalQuestions: controller.questions.length,
+    );
+    if (!mounted) return;
+
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
         builder: (_) => ResultPage(
           score: controller.score,
           totalQuestions: controller.questions.length,
+          xpEarned: controller.score * ProgressBox.xpPerCorrectAnswer,
         ),
       ),
     );
@@ -56,10 +67,10 @@ class _QuizPageState extends State<QuizPage> {
     final question = controller.currentQuestion;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: VersePalette.midnight,
       appBar: AppBar(
-        title: const Text("ByteQuest Quiz"),
-        backgroundColor: const Color(0xFF0F172A),
+        title: Text('${widget.category} Quiz'),
+        backgroundColor: VersePalette.midnight,
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
@@ -68,7 +79,7 @@ class _QuizPageState extends State<QuizPage> {
           children: [
             Text(
               "Score: ${controller.score}",
-              style: const TextStyle(color: Colors.white),
+              style: const TextStyle(color: VersePalette.mutedInk),
             ),
 
             const SizedBox(height: 20),
@@ -76,7 +87,7 @@ class _QuizPageState extends State<QuizPage> {
             Text(
               question.questionText,
               style: const TextStyle(
-                color: Colors.white,
+                color: VersePalette.ink,
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
               ),
@@ -90,7 +101,16 @@ class _QuizPageState extends State<QuizPage> {
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _optionColor(index, question),
+                    foregroundColor: VersePalette.ink,
+                    disabledBackgroundColor: _optionColor(index, question),
+                    disabledForegroundColor: VersePalette.ink,
                     padding: const EdgeInsets.all(16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: BorderSide(
+                        color: VersePalette.violet.withValues(alpha: 0.45),
+                      ),
+                    ),
                   ),
                   onPressed: controller.selectedIndex == null
                       ? () => selectAnswer(index)

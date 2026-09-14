@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../data/progress_box.dart';
 import '../home/home_page.dart';
+import '../../theme/verse_palette.dart';
 
 class AuthPage extends StatefulWidget {
   const AuthPage({super.key});
@@ -24,8 +26,17 @@ class _AuthPageState extends State<AuthPage> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+
+    final email = _emailController.text.trim();
+    final savedPlayer = ProgressBox.currentPlayer;
+    final name = _isLogin
+        ? savedPlayer?.name ?? email.split('@').first
+        : _nameController.text.trim();
+
+    await ProgressBox.saveProfile(name: name, email: email);
+    if (!mounted) return;
 
     Navigator.pushReplacement(
       context,
@@ -43,16 +54,16 @@ class _AuthPageState extends State<AuthPage> {
       prefixIcon: Icon(icon),
       suffixIcon: suffixIcon,
       filled: true,
-      fillColor: const Color(0xFF17233A),
-      labelStyle: const TextStyle(color: Colors.white60),
-      prefixIconColor: Colors.white54,
+      fillColor: VersePalette.panel,
+      labelStyle: const TextStyle(color: VersePalette.mutedInk),
+      prefixIconColor: VersePalette.cyan,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide.none,
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.greenAccent),
+        borderSide: const BorderSide(color: VersePalette.cyan),
       ),
     );
   }
@@ -60,7 +71,7 @@ class _AuthPageState extends State<AuthPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: VersePalette.midnight,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -76,16 +87,16 @@ class _AuthPageState extends State<AuthPage> {
                       width: 72,
                       height: 72,
                       decoration: BoxDecoration(
-                        color: Colors.deepPurple,
+                        color: VersePalette.red,
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: const Icon(Icons.bolt, color: Colors.white, size: 40),
+                      child: const Icon(Icons.bolt, color: VersePalette.ink, size: 40),
                     ),
                     const SizedBox(height: 24),
                     const Text(
                       'ByteQuest',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: VersePalette.ink,
                         fontSize: 34,
                         fontWeight: FontWeight.bold,
                       ),
@@ -93,13 +104,13 @@ class _AuthPageState extends State<AuthPage> {
                     const SizedBox(height: 6),
                     Text(
                       _isLogin ? 'Welcome back, Player.' : 'Create your player profile.',
-                      style: const TextStyle(color: Colors.white60, fontSize: 16),
+                      style: const TextStyle(color: VersePalette.mutedInk, fontSize: 16),
                     ),
                     const SizedBox(height: 28),
                     Container(
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF17233A),
+                        color: VersePalette.navy,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
@@ -122,7 +133,7 @@ class _AuthPageState extends State<AuthPage> {
                       TextFormField(
                         controller: _nameController,
                         textInputAction: TextInputAction.next,
-                        style: const TextStyle(color: Colors.white),
+                        style: const TextStyle(color: VersePalette.ink),
                         decoration: _fieldDecoration(label: 'Player name', icon: Icons.person_outline),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) return 'Enter your player name';
@@ -135,7 +146,7 @@ class _AuthPageState extends State<AuthPage> {
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
-                      style: const TextStyle(color: Colors.white),
+                      style: const TextStyle(color: VersePalette.ink),
                       decoration: _fieldDecoration(label: 'Email address', icon: Icons.mail_outline),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) return 'Enter your email address';
@@ -149,7 +160,7 @@ class _AuthPageState extends State<AuthPage> {
                       obscureText: _obscurePassword,
                       textInputAction: TextInputAction.done,
                       onFieldSubmitted: (_) => _submit(),
-                      style: const TextStyle(color: Colors.white),
+                      style: const TextStyle(color: VersePalette.ink),
                       decoration: _fieldDecoration(
                         label: 'Password',
                         icon: Icons.lock_outline,
@@ -182,8 +193,8 @@ class _AuthPageState extends State<AuthPage> {
                         icon: Icon(_isLogin ? Icons.login : Icons.person_add_alt_1),
                         label: Text(_isLogin ? 'Log in to ByteQuest' : 'Create account'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.deepPurple,
-                          foregroundColor: Colors.white,
+                          backgroundColor: VersePalette.red,
+                          foregroundColor: VersePalette.ink,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                       ),
@@ -192,7 +203,7 @@ class _AuthPageState extends State<AuthPage> {
                     const Text(
                       'Your progress is waiting. Start with one quick quest.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.white38),
+                      style: TextStyle(color: VersePalette.mutedInk),
                     ),
                   ],
                 ),
@@ -221,14 +232,14 @@ class _AuthTab extends StatelessWidget {
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: selected ? Colors.deepPurple : Colors.transparent,
+            color: selected ? VersePalette.violet : Colors.transparent,
             borderRadius: BorderRadius.circular(9),
           ),
           child: Text(
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: selected ? Colors.white : Colors.white60,
+              color: selected ? VersePalette.ink : VersePalette.mutedInk,
               fontWeight: FontWeight.w600,
             ),
           ),

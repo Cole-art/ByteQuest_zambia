@@ -5,11 +5,27 @@
 // gestures. You can also use WidgetTester to find child widgets in the widget
 // tree, read text, and verify that the values of widget properties are correct.
 
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter/material.dart';
+import 'dart:io';
+
+import 'package:bytequest_zambia/data/progress_box.dart';
 import 'package:bytequest_zambia/main.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive/hive.dart';
+
+late Directory hiveTestDirectory;
 
 void main() {
+  setUpAll(() async {
+    hiveTestDirectory = await Directory.systemTemp.createTemp('bytequest_hive_');
+    await ProgressBox.init(directory: hiveTestDirectory.path);
+  });
+
+  tearDownAll(() async {
+    await Hive.close();
+    await hiveTestDirectory.delete(recursive: true);
+  });
+
   testWidgets('App loads', (WidgetTester tester) async {
     await tester.pumpWidget(const ByteQuestApp());
 
@@ -35,6 +51,10 @@ void main() {
     await tester.tap(find.text('Create account'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome back, Player!'), findsOneWidget);
+    expect(find.text('Welcome back, Quest Player!'), findsOneWidget);
+    expect(find.text('Programming'), findsOneWidget);
+    expect(find.text('Math'), findsOneWidget);
+    expect(find.text('Science'), findsNothing);
+    expect(find.text('General'), findsNothing);
   });
 }
