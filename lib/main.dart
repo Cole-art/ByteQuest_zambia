@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'data/progress_box.dart';
 import 'features/auth/auth_page.dart';
+import 'features/home/home_page.dart';
+import 'features/teacher/teacher_dashboard_page.dart';
 import 'theme/verse_palette.dart';
 
 Future<void> main() async {
+  // Finish setting up Flutter and local storage before showing any screens.
   WidgetsFlutterBinding.ensureInitialized();
   await ProgressBox.init();
   runApp(const ByteQuestApp());
@@ -14,9 +17,8 @@ class ByteQuestApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    //this widget is the root of the application, it sets up the theme and home page
+    // Set the shared color scheme and common widget styles for the whole app.
     return MaterialApp(
-      //removing the debug banner for a cleaner look
       debugShowCheckedModeBanner: false,
       title: 'ByteQuest Zambia',
       theme: ThemeData(
@@ -40,12 +42,34 @@ class ByteQuestApp extends StatelessWidget {
           style: ElevatedButton.styleFrom(
             backgroundColor: VersePalette.red,
             foregroundColor: VersePalette.ink,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
         ),
         useMaterial3: true,
       ),
-      home: const AuthPage(),
+      home: const AuthGate(),
+    );
+  }
+}
+
+class AuthGate extends StatelessWidget {
+  const AuthGate({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // Listen for login changes so signing in or out switches the root screen appropriately.
+    return ValueListenableBuilder<bool>(
+      valueListenable: ProgressBox.authListenable,
+      builder: (context, _, _) {
+        if (!ProgressBox.isAuthenticated) {
+          return const AuthPage();
+        }
+        return ProgressBox.isAdmin
+            ? const TeacherDashboardPage()
+            : const HomePage();
+      },
     );
   }
 }

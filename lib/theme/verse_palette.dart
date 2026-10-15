@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 /// A high-contrast comic-book palette inspired by neon multiverse artwork.
 abstract final class VersePalette {
+  // Shared colors keep screens consistent and make global theme changes simple.
   static const midnight = Color(0xFF090D24);
   static const navy = Color(0xFF111A3D);
   static const panel = Color(0xFF1B2450);
